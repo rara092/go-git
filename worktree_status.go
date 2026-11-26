@@ -522,9 +522,15 @@ func (w *Worktree) doAddFile(cfg *config.Config, idx *index.Index, s Status, pat
 		return false, h, nil
 	}
 	if len(ignorePattern) > 0 {
+		// Everything that gets here is a file, except a submodule, which the
+		// index records as a directory at a single path.
+		isDir := false
+		if e, err := idx.Entry(path); err == nil {
+			isDir = e.Mode == filemode.Submodule
+		}
 		m := gitignore.NewMatcher(ignorePattern)
 		matchPath := strings.Split(path, string(os.PathSeparator))
-		if m.Match(matchPath, true) {
+		if m.Match(matchPath, isDir) {
 			// ignore
 			return false, h, nil
 		}
