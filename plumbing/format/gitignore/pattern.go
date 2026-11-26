@@ -466,11 +466,13 @@ func (p *pattern) globMatch(path []string, isDir bool) bool {
 		if p.pattern[i] == zeroToManyDirs {
 			if i == len(p.pattern)-1 {
 				// A trailing "**" matches the entries below whatever the
-				// earlier segments consumed, so it needs either a remaining
-				// component or a directory candidate standing in for them.
-				// In a directory-only pattern the candidate has to be a
-				// directory as well.
-				return (len(path) > 0 || isDir) && (isDir || !p.dirOnly)
+				// earlier segments consumed, and not the directory they
+				// consumed: one of its entries may be re-included by a later
+				// pattern, which could not happen once the directory itself
+				// is excluded. In a directory-only pattern the entry has to
+				// be a directory.
+
+				return len(path) > 0 && (isDir || !p.dirOnly)
 			}
 			afterDoubleStar = true
 			i++

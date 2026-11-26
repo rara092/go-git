@@ -282,6 +282,16 @@ func TestStatusMatchesReferenceGitForIgnoreLayouts(t *testing.T) {
 			"foo/bar/baz.txt": "x\n",
 			"foo/other.txt":   "x\n",
 		},
+	}, {
+		name: "content of a directory excluded by a trailing double star, one file re-included",
+		files: map[string]string{
+			".gitignore": "**/x/y/**\n!**/x/y/keep\n",
+			"x/y/keep":   "x\n",
+			"x/y/drop":   "x\n",
+			"x/x/y/keep": "x\n",
+			"x/x/y/drop": "x\n",
+			"x/x/y/z/f":  "x\n",
+		},
 	}} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
