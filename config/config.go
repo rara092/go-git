@@ -100,6 +100,11 @@ type Config struct {
 		// directory in any case, such as .GIT, as Git does; otherwise
 		// they skip only .git. Unset means false, as in Git.
 		IgnoreCase OptBool
+		// WarnAmbiguousRefs says whether a short name that matches several
+		// refs, such as a tag and a branch, is refused as ambiguous. When
+		// false the first match in lookup order is taken. Unset means
+		// true, as in Git.
+		WarnAmbiguousRefs OptBool
 	}
 
 	User user
@@ -487,6 +492,7 @@ const (
 	protectNTFSKey             = "protectNTFS"
 	protectHFSKey              = "protectHFS"
 	ignoreCaseKey              = "ignoreCase"
+	warnAmbiguousRefsKey       = "warnAmbiguousRefs"
 	indexSection               = "index"
 	skipHashKey                = "skipHash"
 	formatKey                  = "format"
@@ -562,6 +568,10 @@ func (c *Config) unmarshalCore() {
 
 	if parsed := parseConfigBool(s.Options.Get(ignoreCaseKey)); parsed.IsSet() {
 		c.Core.IgnoreCase = parsed
+	}
+
+	if parsed := parseConfigBool(s.Options.Get(warnAmbiguousRefsKey)); parsed.IsSet() {
+		c.Core.WarnAmbiguousRefs = parsed
 	}
 
 	if fileMode := s.Options.Get(fileModeKey); fileMode == "false" {
@@ -810,6 +820,10 @@ func (c *Config) marshalCore() {
 
 	if c.Core.IgnoreCase.IsSet() {
 		s.SetOption(ignoreCaseKey, c.Core.IgnoreCase.FormatBool())
+	}
+
+	if c.Core.WarnAmbiguousRefs.IsSet() {
+		s.SetOption(warnAmbiguousRefsKey, c.Core.WarnAmbiguousRefs.FormatBool())
 	}
 }
 
